@@ -2,9 +2,13 @@ package com.dresshop.api.config;
 
 import com.dresshop.api.model.Categoria;
 import com.dresshop.api.model.Producto;
+import com.dresshop.api.model.Role;
+import com.dresshop.api.model.Usuario;
 import com.dresshop.api.repository.CategoriaRepository;
 import com.dresshop.api.repository.ProductoRepository;
+import com.dresshop.api.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import java.util.List;
 
@@ -13,10 +17,15 @@ public class DataLoader implements CommandLineRunner {
 
     private final CategoriaRepository categoriaRepository;
     private final ProductoRepository productoRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataLoader(CategoriaRepository categoriaRepository, ProductoRepository productoRepository) {
+    public DataLoader(CategoriaRepository categoriaRepository, ProductoRepository productoRepository,
+                      UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.categoriaRepository = categoriaRepository;
         this.productoRepository = productoRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -48,6 +57,20 @@ public class DataLoader implements CommandLineRunner {
                     "Bolso de cuero sintético con correa ajustable y cierre magnético. Capacidad para notebook de 13 pulgadas."),
                 new Producto("GOR-001", "Gorro de Lana", 8990, 30, 6, accesorios, "/img/gorrolana.jpg",
                     "Gorro tejido en lana mezclada, talla única. El accesorio que diferencia un atuendo básico de uno con personalidad.")
+            ));
+        }
+
+        if (usuarioRepository.count() == 0) {
+            usuarioRepository.saveAll(List.of(
+                new Usuario("11111114", "Admin", "DresShop", "admin@duoc.cl",
+                    passwordEncoder.encode("admin123"), "Región Metropolitana", "Santiago",
+                    "Antonio Varas 666", Role.ADMIN),
+                new Usuario("222222222", "Vendedor", "DresShop", "vendedor@duoc.cl",
+                    passwordEncoder.encode("vende123"), "Región Metropolitana", "Santiago",
+                    "Antonio Varas 666", Role.VENDEDOR),
+                new Usuario("123456785", "Comprador", "Demo", "comprador@gmail.com",
+                    passwordEncoder.encode("compra123"), "Región Metropolitana", "Quilicura",
+                    "Calle Demo 123", Role.CLIENTE)
             ));
         }
     }
