@@ -1,0 +1,16 @@
+package com.dresshop.api.repository;
+
+import com.dresshop.api.model.Producto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface ProductoRepository extends JpaRepository<Producto, Long> {
+
+    List<Producto> findByCategoriaId(Long categoriaId);
+
+    List<Producto> findByNameContainingIgnoreCase(String name);
+
+    boolean existsByCode(String code);
+
+    boolean existsByCategoriaId(Long categoriaId);
+}
